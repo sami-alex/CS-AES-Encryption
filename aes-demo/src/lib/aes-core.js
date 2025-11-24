@@ -86,7 +86,8 @@ export const utf8ToBytes = (str) => textEncoder.encode(str);
 export const bytesToUtf8 = (bytes) => textDecoder.decode(bytes);
 
 export const pkcs7Pad = (data, blockSize = 16) => {
-  const padding = blockSize - (data.length % blockSize || blockSize);
+  const remainder = data.length % blockSize;
+  const padding = remainder === 0 ? blockSize : blockSize - remainder;
   const padded = new Uint8Array(data.length + padding);
   padded.set(data);
   padded.fill(padding, data.length);

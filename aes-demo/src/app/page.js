@@ -5,8 +5,6 @@ import styles from "./page.module.css";
 import { encryptText } from "@/lib/encrypt";
 import { decryptText } from "@/lib/decrypt";
 
-const MODE = "CBC";
-
 export default function Home() {
   const [key, setKey] = useState("Sixteen byte key");
   const [iv] = useState("000102030405060708090a0b0c0d0e0f");
@@ -26,7 +24,6 @@ export default function Home() {
         message: plaintext,
         key,
         iv,
-        mode: MODE,
       });
       setCiphertextHex(hex);
       setDecryptHex(hex);
@@ -42,7 +39,6 @@ export default function Home() {
         ciphertextHex: decryptHex || ciphertextHex,
         key,
         iv,
-        mode: MODE,
       });
       setDecryptedText(text);
     } catch (error) {
@@ -69,26 +65,8 @@ export default function Home() {
       <main className={styles.main}>
         <header className={styles.hero}>
           <p className={styles.tag}>AES-128 </p>
-          <h1>Bring AES encryption to life in your browser</h1>
-          <p className={styles.lede}>
-            Type plaintext, tweak the key, and inspect the resulting ciphertext.
-            The sandbox keeps encryption and decryption flows side-by-side so
-            you can experiment quickly.
-          </p>
-          <div className={styles.heroStats}>
-            <div className={styles.statCard}>
-              <span>Key length</span>
-              <strong>{key.length} chars</strong>
-            </div>
-            <div className={styles.statCard}>
-              <span>Plaintext length</span>
-              <strong>{plaintext.length} chars</strong>
-            </div>
-            <div className={styles.statCard}>
-              <span>Ciphertext length</span>
-              <strong>{ciphertextHex.length || 0} hex</strong>
-            </div>
-          </div>
+          <h1>AES encryption demo</h1>
+
           {copyFeedback && (
             <p className={styles.copyFeedback}>{copyFeedback}</p>
           )}
@@ -98,8 +76,7 @@ export default function Home() {
           <div className={styles.keyInputWrap}>
             <p className={styles.cardEyebrow}>Shared key</p>
             <p className={styles.cardSubtitle}>
-              AES-128 expects exactly 16 characters (128 bits). Updating the key
-              here keeps both panels in sync.
+              AES-128 expects exactly 16 characters (128 bits).
             </p>
             <label className={styles.label} htmlFor="shared-key">
               128-bit key
@@ -124,9 +101,6 @@ export default function Home() {
                 <p className={styles.cardEyebrow}>Encrypt</p>
                 <h2>Convert plaintext to ciphertext</h2>
               </div>
-              <p className={styles.cardSubtitle}>
-                Provide a 16-character key and any UTF-8 message.
-              </p>
             </div>
 
             <div className={styles.fieldGroup}>
@@ -181,9 +155,6 @@ export default function Home() {
                 <p className={styles.cardEyebrow}>Decrypt</p>
                 <h2>Bring ciphertext back to text</h2>
               </div>
-              <p className={styles.cardSubtitle}>
-                Reuse the same key and IV. Paste hex from the encryption card.
-              </p>
             </div>
 
             <div className={styles.fieldGroup}>

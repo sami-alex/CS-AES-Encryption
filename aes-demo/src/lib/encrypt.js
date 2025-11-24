@@ -1,10 +1,4 @@
-import {
-  encryptCBC,
-  encryptECB,
-  utf8ToBytes,
-  hexToBytes,
-  bytesToHex,
-} from "./aes-core";
+import { encryptCBC, utf8ToBytes, hexToBytes, bytesToHex } from "./aes-core";
 
 const ensureKeyBytes = (key) => {
   if (key.length !== 16) {
@@ -21,17 +15,14 @@ const ensureIvBytes = (iv) => {
   return bytes;
 };
 
-export const encryptText = ({ message, key, iv, mode }) => {
+export const encryptText = ({ message, key, iv }) => {
   if (!message) {
     throw new Error("Provide a message to encrypt.");
   }
 
   const keyBytes = ensureKeyBytes(key);
 
-  const ciphertext =
-    mode === "CBC"
-      ? encryptCBC(message, keyBytes, ensureIvBytes(iv))
-      : encryptECB(message, keyBytes);
+  const ciphertext = encryptCBC(message, keyBytes, ensureIvBytes(iv));
 
   return {
     ciphertext,

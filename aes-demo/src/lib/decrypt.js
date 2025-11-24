@@ -1,10 +1,4 @@
-import {
-  decryptCBC,
-  decryptECB,
-  utf8ToBytes,
-  bytesToUtf8,
-  hexToBytes,
-} from "./aes-core";
+import { decryptCBC, utf8ToBytes, bytesToUtf8, hexToBytes } from "./aes-core";
 
 const ensureKeyBytes = (key) => {
   if (key.length !== 16) {
@@ -21,7 +15,7 @@ const ensureIvBytes = (iv) => {
   return bytes;
 };
 
-export const decryptText = ({ ciphertextHex, key, iv, mode }) => {
+export const decryptText = ({ ciphertextHex, key, iv }) => {
   if (!ciphertextHex) {
     throw new Error("Provide ciphertext (hex) to decrypt.");
   }
@@ -29,10 +23,11 @@ export const decryptText = ({ ciphertextHex, key, iv, mode }) => {
   const keyBytes = ensureKeyBytes(key);
   const ciphertextBytes = hexToBytes(ciphertextHex);
 
-  const plaintextBytes =
-    mode === "CBC"
-      ? decryptCBC(ciphertextBytes, keyBytes, ensureIvBytes(iv))
-      : decryptECB(ciphertextBytes, keyBytes);
+  const plaintextBytes = decryptCBC(
+    ciphertextBytes,
+    keyBytes,
+    ensureIvBytes(iv)
+  );
 
   return {
     plaintextBytes,

@@ -273,30 +273,6 @@ const invCipherBlock = (blockBytes, expandedKey) => {
   return stateToBytes(state);
 };
 
-const processBlocks = (data, keyBytes, handler) => {
-  const expandedKey = keyExpansion(keyBytes);
-  const result = new Uint8Array(data.length);
-  for (let offset = 0; offset < data.length; offset += 16) {
-    const block = data.slice(offset, offset + 16);
-    result.set(handler(block, expandedKey), offset);
-  }
-  return result;
-};
-
-export const encryptECB = (plaintext, keyBytes) => {
-  const padded = pkcs7Pad(toUint8Array(plaintext));
-  return processBlocks(padded, keyBytes, cipherBlock);
-};
-
-export const decryptECB = (ciphertext, keyBytes) => {
-  const decrypted = processBlocks(
-    toUint8Array(ciphertext),
-    keyBytes,
-    invCipherBlock
-  );
-  return pkcs7Unpad(decrypted);
-};
-
 const xorBytes = (a, b) => {
   const res = new Uint8Array(a.length);
   for (let i = 0; i < a.length; i++) {

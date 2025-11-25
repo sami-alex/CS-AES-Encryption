@@ -6,8 +6,7 @@ import { encryptText } from "@/lib/encrypt";
 import { decryptText } from "@/lib/decrypt";
 
 export default function Home() {
-  const [key, setKey] = useState("Sixteen byte key");
-  const [iv] = useState("000102030405060708090a0b0c0d0e0f");
+  const [key, setKey] = useState("A3F19C77D2B54E00A1B2C3D4E5F60718");
   const [plaintext, setPlaintext] = useState("");
   const [ciphertextHex, setCiphertextHex] = useState("");
   const [decryptHex, setDecryptHex] = useState("");
@@ -23,7 +22,6 @@ export default function Home() {
       const { ciphertextHex: hex } = encryptText({
         message: plaintext,
         key,
-        iv,
       });
       setCiphertextHex(hex);
       setDecryptHex(hex);
@@ -38,7 +36,6 @@ export default function Home() {
       const { plaintext: text } = decryptText({
         ciphertextHex: decryptHex || ciphertextHex,
         key,
-        iv,
       });
       setDecryptedText(text);
     } catch (error) {
@@ -76,20 +73,23 @@ export default function Home() {
           <div className={styles.keyInputWrap}>
             <p className={styles.cardEyebrow}>Shared key</p>
             <p className={styles.cardSubtitle}>
-              AES-128 expects exactly 16 characters (128 bits).
+              AES-128 expects exactly 32 hexadecimal characters (16 bytes).
             </p>
             <label className={styles.label} htmlFor="shared-key">
-              128-bit key
+              128-bit hex key
             </label>
             <input
               id="shared-key"
               className={styles.input}
               value={key}
-              onChange={(event) => setKey(event.target.value)}
-              maxLength={16}
+              onChange={(event) => {
+                const hexOnly = event.target.value.replace(/[^0-9a-fA-F]/g, "");
+                setKey(hexOnly.slice(0, 32));
+              }}
+              maxLength={32}
             />
             <p className={styles.hint}>
-              Current length: <strong>{key.length}</strong> characters
+              Current length: <strong>{key.length}</strong> hex characters
             </p>
           </div>
         </section>
@@ -116,7 +116,7 @@ export default function Home() {
 
             <div className={styles.badgeRow}>
               <span className={styles.badge}>
-                <strong>{key.length}</strong> key chars
+                <strong>{key.length}</strong> key hex chars
               </span>
               <span className={styles.badge}>
                 <strong>{plaintext.length}</strong> plaintext chars

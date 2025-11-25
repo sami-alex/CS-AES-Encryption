@@ -1,28 +1,24 @@
-import { encryptCBC, utf8ToBytes, hexToBytes, bytesToHex } from "./aes-core";
+import { encryptECB, hexToBytes, bytesToHex } from "./aes-core";
 
 const ensureKeyBytes = (key) => {
-  if (key.length !== 16) {
-    throw new Error("Key must be exactly 16 characters for AES-128.");
+  if (!key) {
+    throw new Error("Provide a hexadecimal key to encrypt.");
   }
-  return utf8ToBytes(key);
+  const normalized = key.startsWith("0x") ? key.slice(2) : key;
+  if (normalized.length !== 32 || !/^[0-9a-fA-F]+$/.test(normalized)) {
+    throw new Error("Hex key must be exactly 32 characters (16 bytes).");
+  }
+  return hexToBytes(normalized);
 };
 
-const ensureIvBytes = (iv) => {
-  const bytes = hexToBytes(iv);
-  if (bytes.length !== 16) {
-    throw new Error("IV must be 16 bytes (32 hex characters).");
-  }
-  return bytes;
-};
-
-export const encryptText = ({ message, key, iv }) => {
+export const encryptText = ({ message, key }) => {
   if (!message) {
     throw new Error("Provide a message to encrypt.");
   }
 
   const keyBytes = ensureKeyBytes(key);
 
-  const ciphertext = encryptCBC(message, keyBytes, ensureIvBytes(iv));
+  const ciphertext = encryptECB(message, keyBytes);
 
   return {
     ciphertext,

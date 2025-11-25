@@ -274,49 +274,29 @@ const invCipherBlock = (blockBytes, expandedKey) => {
   return stateToBytes(state);
 };
 
-const xorBytes = (a, b) => {
-  const res = new Uint8Array(a.length);
-  for (let i = 0; i < a.length; i++) {
-    res[i] = a[i] ^ b[i];
-  }
-  return res;
-};
-
-export const encryptCBC = (plaintext, keyBytes, iv) => {
+export const encryptECB = (plaintext, keyBytes) => {
   const padded = pkcs7Pad(toUint8Array(plaintext));
   const expandedKey = keyExpansion(keyBytes);
   const result = new Uint8Array(padded.length);
-  let prev = toUint8Array(iv);
-  if (prev.length !== 16) {
-    throw new Error("CBC IV must be 16 bytes");
-  }
   for (let offset = 0; offset < padded.length; offset += 16) {
     const block = padded.slice(offset, offset + 16);
-    const xored = xorBytes(block, prev);
-    const enc = cipherBlock(xored, expandedKey);
+    const enc = cipherBlock(block, expandedKey);
     result.set(enc, offset);
-    prev = enc;
   }
   return result;
 };
 
-export const decryptCBC = (ciphertext, keyBytes, iv) => {
+export const decryptECB = (ciphertext, keyBytes) => {
   const data = toUint8Array(ciphertext);
   if (data.length % 16 !== 0) {
-    throw new Error("CBC ciphertext must be multiple of 16 bytes");
+    throw new Error("ECB ciphertext must be multiple of 16 bytes");
   }
   const expandedKey = keyExpansion(keyBytes);
   const result = new Uint8Array(data.length);
-  let prev = toUint8Array(iv);
-  if (prev.length !== 16) {
-    throw new Error("CBC IV must be 16 bytes");
-  }
   for (let offset = 0; offset < data.length; offset += 16) {
     const block = data.slice(offset, offset + 16);
     const dec = invCipherBlock(block, expandedKey);
-    const plainBlock = xorBytes(dec, prev);
-    result.set(plainBlock, offset);
-    prev = block;
+    result.set(dec, offset);
   }
   return pkcs7Unpad(result);
 };
